@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DOM Manipulation Mini Project</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f2f5;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .container {
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 25px;
+  }
+  h1 { text-align: center; color: #333; margin-bottom: 15px; }
+
+  /* Section 1: Text & Color Change */
+  .section { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+  .section h2 { font-size: 18px; margin-bottom: 10px; color: #555; }
+  #demoText { font-size: 16px; margin-bottom: 10px; }
+  button {
+    background: #4a6cf7;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    margin: 3px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button:hover { background: #3555d8; }
+
+  /* Section 2: Counter */
+  #counterValue { font-size: 22px; font-weight: bold; margin: 0 10px; }
+
+  /* Section 3: To-Do list */
+  .todo-input { display: flex; gap: 8px; margin-bottom: 12px; }
+  .todo-input input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+  ul#todoList { list-style: none; }
+  ul#todoList li {
+    background: #f7f8fc;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  ul#todoList li.done span { text-decoration: line-through; color: #999; }
+  .delete-btn { background: #e74c3c; padding: 4px 10px; font-size: 12px; }
+  .delete-btn:hover { background: #c0392b; }
+
+  /* Section 4: Background toggler */
+  .box {
+    height: 60px;
+    border-radius: 6px;
+    margin-top: 10px;
+    transition: background 0.3s;
+    background: #dfe6f0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>DOM Manipulation Demo</h1>
+
+  <!-- Section 1: Change Text/Style -->
+  <div class="section">
+    <h2>1. Change Text & Style</h2>
+    <p id="demoText">This is some demo text.</p>
+    <button onclick="changeText()">Change Text</button>
+    <button onclick="changeColor()">Change Color</button>
+    <button onclick="resetText()">Reset</button>
+  </div>
+
+  <!-- Section 2: Counter -->
+  <div class="section">
+    <h2>2. Counter (Event Handling)</h2>
+    <button onclick="decreaseCount()">-</button>
+    <span id="counterValue">0</span>
+    <button onclick="increaseCount()">+</button>
+  </div>
+
+  <!-- Section 3: To-Do List (createElement, appendChild, removeChild) -->
+  <div class="section">
+    <h2>3. To-Do List</h2>
+    <div class="todo-input">
+      <input type="text" id="todoInput" placeholder="Enter a task...">
+      <button onclick="addTodo()">Add</button>
+    </div>
+    <ul id="todoList"></ul>
+  </div>
+
+  <!-- Section 4: classList / style toggling -->
+  <div class="section">
+    <h2>4. Toggle Background Color</h2>
+    <button onclick="toggleBackground()">Toggle Box Color</button>
+    <div class="box" id="colorBox"></div>
+  </div>
+</div>
+
+<script>
+  // ---------- Section 1: Text & Style manipulation ----------
+  const demoText = document.getElementById("demoText");
+  const originalText = demoText.textContent;
+
+  function changeText() {
+    demoText.textContent = "The text has been changed using JavaScript!";
+  }
+
+  function changeColor() {
+    demoText.style.color = "#4a6cf7";
+    demoText.style.fontWeight = "bold";
+  }
+
+  function resetText() {
+    demoText.textContent = originalText;
+    demoText.style.color = "black";
+    demoText.style.fontWeight = "normal";
+  }
+
+  // ---------- Section 2: Counter ----------
+  let count = 0;
+  const counterValue = document.getElementById("counterValue");
+
+  function increaseCount() {
+    count++;
+    counterValue.textContent = count;
+  }
+
+  function decreaseCount() {
+    count--;
+    counterValue.textContent = count;
+  }
+
+  // ---------- Section 3: To-Do List ----------
+  const todoInput = document.getElementById("todoInput");
+  const todoList = document.getElementById("todoList");
+
+  function addTodo() {
+    const taskText = todoInput.value.trim();
+    if (taskText === "") {
+      alert("Please enter a task!");
+      return;
+    }
+
+    // Create list item
+    const li = document.createElement("li");
+
+    // Create span for the text
+    const span = document.createElement("span");
+    span.textContent = taskText;
+    span.addEventListener("click", function () {
+      li.classList.toggle("done");
+    });
+
+    // Create delete button
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "Delete";
+    delBtn.classList.add("delete-btn");
+    delBtn.addEventListener("click", function () {
+      todoList.removeChild(li);
+    });
+
+    li.appendChild(span);
+    li.appendChild(delBtn);
+    todoList.appendChild(li);
+
+    todoInput.value = "";
+    todoInput.focus();
+  }
+
+  // Allow pressing Enter to add task
+  todoInput.addEventListener("keypress", function (e) {
+    if (e.key === "Enter") {
+      addTodo();
+    }
+  });
+
+  // ---------- Section 4: Toggle background ----------
+  const colorBox = document.getElementById("colorBox");
+  let isBlue = false;
+
+  function toggleBackground() {
+    isBlue = !isBlue;
+    colorBox.style.background = isBlue ? "#4a6cf7" : "#dfe6f0";
+  }
+</script>
+
+</body>
+</html>
